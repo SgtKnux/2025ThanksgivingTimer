@@ -1,155 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Thanksgiving Countdown</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <style>
-    :root {
+    :root{
+      --fg: #f6f6f6;
       --bg: #000;
-      --fg: #f4f4f4;
-      --accent: #f6e6a8; /* pale, Thanksgiving-y yellow */
-      --muted: #caa46a;  /* warm harvest accent for labels/borders */
+      --accent: #f3e2a0; /* pale Thanksgiving yellow */
+      --card: #111;
+      --rim: #333;
+      /* Fluid scales that keep 4 boxes on one row */
+      --gap: clamp(4px, 1.5vw, 16px);
+      --pad: clamp(8px, 2vw, 20px);
+      --value-size: clamp(18px, 5.5vw, 56px);
+      --label-size: clamp(10px, 2.5vw, 16px);
+      --caption-size: clamp(14px, 4.5vw, 28px);
+      --max-width: min(95vw, 1100px); /* ensures single-row fit */
     }
+    * { box-sizing: border-box; }
     html, body {
       height: 100%;
       margin: 0;
       background: var(--bg);
       color: var(--fg);
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
     }
     .wrap {
       min-height: 100%;
       display: grid;
       place-items: center;
-      padding: 2rem;
+      padding: 3vh 2vw;
     }
-    .card {
+    .stack {
+      width: var(--max-width);
+      display: grid;
+      justify-items: center;
+      gap: calc(var(--gap) * 2);
       text-align: center;
-      padding: clamp(1.5rem, 3vw, 3rem);
-      border: 1px solid color-mix(in srgb, var(--muted) 60%, transparent);
-      border-radius: 1.25rem;
-      background:
-        radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,0.06), transparent 60%),
-        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.2));
-      box-shadow:
-        0 10px 40px rgba(0,0,0,0.6),
-        inset 0 0 60px rgba(255,255,255,0.03);
     }
+    /* Four fixed columns; no wrap, ever */
     .timer {
-      display: flex;
-      gap: clamp(0.75rem, 1.5vw, 1.25rem);
-      justify-content: center;
-      align-items: flex-end;
-      line-height: 1;
-      margin-bottom: clamp(1rem, 2vw, 1.5rem);
-      flex-wrap: wrap;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--gap);
+      align-items: stretch;
     }
-    .chunk {
-      min-width: 6.5ch;
-      padding: 0.5rem 0.75rem;
-      border-radius: 0.75rem;
-      border: 1px solid color-mix(in srgb, var(--muted) 50%, transparent);
-      background: rgba(255,255,255,0.03);
+    .box {
+      min-width: 0; /* allow shrinking */
+      background: var(--card);
+      border: 1px solid var(--rim);
+      border-radius: 12px;
+      padding: var(--pad);
+      display: grid;
+      gap: clamp(2px, 0.6vw, 6px);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.35);
     }
     .value {
-      display: block;
-      font-variant-numeric: tabular-nums;
       font-weight: 700;
-      font-size: clamp(2rem, 8vw, 5rem);
-      letter-spacing: 0.02em;
-      text-shadow: 0 0 18px rgba(255, 215, 128, 0.15);
+      font-variant-numeric: tabular-nums;
+      font-size: var(--value-size);
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .label {
-      display: block;
-      margin-top: 0.3rem;
-      font-size: clamp(0.7rem, 1.5vw, 0.95rem);
-      letter-spacing: 0.08em;
+      font-size: var(--label-size);
       text-transform: uppercase;
-      color: color-mix(in srgb, var(--muted) 80%, var(--fg));
+      opacity: 0.85;
+      letter-spacing: 0.08em;
     }
     .caption {
       color: var(--accent);
-      font-size: clamp(1rem, 2.4vw, 1.6rem);
+      font-weight: 700;
+      font-size: var(--caption-size);
       letter-spacing: 0.02em;
-      margin: 0;
-    }
-    .sr-only {
-      position: absolute;
-      width: 1px; height: 1px;
-      padding: 0; margin: -1px; overflow: hidden;
-      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="card" aria-labelledby="caption">
-      <div class="timer" aria-live="polite">
-        <div class="chunk">
-          <span id="days" class="value">000</span>
-          <span class="label">Days</span>
-        </div>
-        <div class="chunk">
-          <span id="hours" class="value">00</span>
-          <span class="label">Hours</span>
-        </div>
-        <div class="chunk">
-          <span id="minutes" class="value">00</span>
-          <span class="label">Minutes</span>
-        </div>
-        <div class="chunk">
-          <span id="seconds" class="value">00</span>
-          <span class="label">Seconds</span>
-        </div>
+  <main class="wrap">
+    <section class="stack">
+      <div class="timer" aria-live="polite" aria-atomic="true">
+        <div class="box"><div class="value" id="days">0</div><div class="label">Days</div></div>
+        <div class="box"><div class="value" id="hours">0</div><div class="label">Hours</div></div>
+        <div class="box"><div class="value" id="minutes">0</div><div class="label">Minutes</div></div>
+        <div class="box"><div class="value" id="seconds">0</div><div class="label">Seconds</div></div>
       </div>
-      <h2 id="caption" class="caption">until Thanksgiving with Sam &amp; Jo!</h2>
-      <p id="sr-text" class="sr-only"></p>
+      <div class="caption">until Thanksgiving with Sam &amp; Jo!</div>
     </section>
-  </div>
+  </main>
 
   <script>
-    // Fixed target in US Eastern Time (New York).
-    // Nov 22, 2025 at 12:00 PM Eastern Standard Time (UTC-05:00).
+    // Target time: 12:00 PM (noon) on Nov 22, 2025 in Eastern Time (EST = UTC-05:00)
+    // Using a fixed offset avoids mobile TZ quirks.
     const target = new Date('2025-11-22T12:00:00-05:00').getTime();
 
-    const el = {
-      d: document.getElementById('days'),
-      h: document.getElementById('hours'),
-      m: document.getElementById('minutes'),
-      s: document.getElementById('seconds'),
-      sr: document.getElementById('sr-text')
-    };
+    const daysEl = document.getElementById('days');
+    const hoursEl = document.getElementById('hours');
+    const minutesEl = document.getElementById('minutes');
+    const secondsEl = document.getElementById('seconds');
 
-    function pad(num, size) {
-      const s = String(num);
-      return s.length >= size ? s : ('0'.repeat(size - s.length) + s);
-    }
+    function pad(n){ return String(n).padStart(2, '0'); }
 
-    function update() {
+    function tick(){
       const now = Date.now();
       let diff = Math.max(0, target - now);
 
-      const seconds = Math.floor(diff / 1000) % 60;
-      const minutes = Math.floor(diff / (1000 * 60)) % 60;
-      const hours   = Math.floor(diff / (1000 * 60 * 60)) % 24;
-      const days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const sec = Math.floor(diff / 1000);
+      const days = Math.floor(sec / 86400);
+      const hours = Math.floor((sec % 86400) / 3600);
+      const mins = Math.floor((sec % 3600) / 60);
+      const secs = sec % 60;
 
-      el.d.textContent = pad(days, 3);
-      el.h.textContent = pad(hours, 2);
-      el.m.textContent = pad(minutes, 2);
-      el.s.textContent = pad(seconds, 2);
-
-      el.sr.textContent = `${days} days, ${hours} hours, ${minutes} minutes, and ${seconds} seconds`;
-
-      if (diff === 0) {
-        clearInterval(ticker);
-      }
+      daysEl.textContent = days;
+      hoursEl.textContent = pad(hours);
+      minutesEl.textContent = pad(mins);
+      secondsEl.textContent = pad(secs);
     }
 
-    // Tick immediately, then every second.
-    update();
-    const ticker = setInterval(update, 1000);
+    tick();
+    const timer = setInterval(() => {
+      tick();
+      if (Date.now() >= target) clearInterval(timer);
+    }, 1000);
   </script>
 </body>
 </html>
