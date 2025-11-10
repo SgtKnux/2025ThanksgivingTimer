@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Thanksgiving Countdown</title>
+  <style>
+    :root {
+      --bg: #000;
+      --fg: #f4f4f4;
+      --accent: #f6e6a8; /* pale, Thanksgiving-y yellow */
+      --muted: #caa46a;  /* warm harvest accent for labels/borders */
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+    .wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+    }
+    .card {
+      text-align: center;
+      padding: clamp(1.5rem, 3vw, 3rem);
+      border: 1px solid color-mix(in srgb, var(--muted) 60%, transparent);
+      border-radius: 1.25rem;
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(255,255,255,0.06), transparent 60%),
+        linear-gradient(180deg, rgba(255,255,255,0.04), rgba(0,0,0,0.2));
+      box-shadow:
+        0 10px 40px rgba(0,0,0,0.6),
+        inset 0 0 60px rgba(255,255,255,0.03);
+    }
+    .timer {
+      display: flex;
+      gap: clamp(0.75rem, 1.5vw, 1.25rem);
+      justify-content: center;
+      align-items: flex-end;
+      line-height: 1;
+      margin-bottom: clamp(1rem, 2vw, 1.5rem);
+      flex-wrap: wrap;
+    }
+    .chunk {
+      min-width: 6.5ch;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.75rem;
+      border: 1px solid color-mix(in srgb, var(--muted) 50%, transparent);
+      background: rgba(255,255,255,0.03);
+    }
+    .value {
+      display: block;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: clamp(2rem, 8vw, 5rem);
+      letter-spacing: 0.02em;
+      text-shadow: 0 0 18px rgba(255, 215, 128, 0.15);
+    }
+    .label {
+      display: block;
+      margin-top: 0.3rem;
+      font-size: clamp(0.7rem, 1.5vw, 0.95rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: color-mix(in srgb, var(--muted) 80%, var(--fg));
+    }
+    .caption {
+      color: var(--accent);
+      font-size: clamp(1rem, 2.4vw, 1.6rem);
+      letter-spacing: 0.02em;
+      margin: 0;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px; height: 1px;
+      padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card" aria-labelledby="caption">
+      <div class="timer" aria-live="polite">
+        <div class="chunk">
+          <span id="days" class="value">000</span>
+          <span class="label">Days</span>
+        </div>
+        <div class="chunk">
+          <span id="hours" class="value">00</span>
+          <span class="label">Hours</span>
+        </div>
+        <div class="chunk">
+          <span id="minutes" class="value">00</span>
+          <span class="label">Minutes</span>
+        </div>
+        <div class="chunk">
+          <span id="seconds" class="value">00</span>
+          <span class="label">Seconds</span>
+        </div>
+      </div>
+      <h2 id="caption" class="caption">until Thanksgiving with Sam &amp; Jo!</h2>
+      <p id="sr-text" class="sr-only"></p>
+    </section>
+  </div>
+
+  <script>
+    // Fixed target in US Eastern Time (New York).
+    // Nov 22, 2025 at 12:00 PM Eastern Standard Time (UTC-05:00).
+    const target = new Date('2025-11-22T12:00:00-05:00').getTime();
+
+    const el = {
+      d: document.getElementById('days'),
+      h: document.getElementById('hours'),
+      m: document.getElementById('minutes'),
+      s: document.getElementById('seconds'),
+      sr: document.getElementById('sr-text')
+    };
+
+    function pad(num, size) {
+      const s = String(num);
+      return s.length >= size ? s : ('0'.repeat(size - s.length) + s);
+    }
+
+    function update() {
+      const now = Date.now();
+      let diff = Math.max(0, target - now);
+
+      const seconds = Math.floor(diff / 1000) % 60;
+      const minutes = Math.floor(diff / (1000 * 60)) % 60;
+      const hours   = Math.floor(diff / (1000 * 60 * 60)) % 24;
+      const days    = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+      el.d.textContent = pad(days, 3);
+      el.h.textContent = pad(hours, 2);
+      el.m.textContent = pad(minutes, 2);
+      el.s.textContent = pad(seconds, 2);
+
+      el.sr.textContent = `${days} days, ${hours} hours, ${minutes} minutes, and ${seconds} seconds`;
+
+      if (diff === 0) {
+        clearInterval(ticker);
+      }
+    }
+
+    // Tick immediately, then every second.
+    update();
+    const ticker = setInterval(update, 1000);
+  </script>
+</body>
+</html>
